@@ -22,8 +22,7 @@ public class PagamentoService {
         Pagamento nuovo = new Pagamento(
                 pagamentoRepository.findAll().size() +1,
                 amount,
-                currency,
-                "RICEVUTO"
+                currency
         );
         pagamentoRepository.save(nuovo);
         return nuovo;
@@ -36,6 +35,7 @@ public class PagamentoService {
     public Pagamento trovaPerId(int id) {
         return pagamentoRepository.findById(id).orElse(null);
     }
+
     public Pagamento autorizza(int id) {
         Pagamento pagamento = pagamentoRepository.findById(id).orElse(null);
 
@@ -43,12 +43,7 @@ public class PagamentoService {
             return null;
         }
 
-        if (!"RICEVUTO".equals(pagamento.getStatus())) {
-            throw new IllegalStateException(
-                    "Si puòaccettare solo un pagamento ricevuto"
-            );
-        }
-        pagamento.setStatus("AUTORIZZATO");
+        pagamento.autorizza();
         return pagamentoRepository.save(pagamento);
     }
 
@@ -59,12 +54,7 @@ public class PagamentoService {
             return null;
         }
 
-        if (!"AUTORIZZATO".equals(pagamento.getStatus())) {
-            throw new IllegalStateException(
-                    "Si può annullare solo un pagamento autorizzato"
-            );
-        }
-        pagamento.setStatus("ANNULLATO");
+        pagamento.annullaAutorizzazione();
         return pagamentoRepository.save(pagamento);
     }
 
@@ -75,12 +65,9 @@ public class PagamentoService {
             return null;
         }
 
-        if (!"AUTORIZZATO".equals(pagamento.getStatus())) {
-            throw new IllegalStateException(
-                    "Si può catturare solo un pagamento autorizzato"
-            );
-        }
-        pagamento.setStatus("CATTURATO");
+        pagamento.cattura();
         return pagamentoRepository.save(pagamento);
+
     }
 }
+
